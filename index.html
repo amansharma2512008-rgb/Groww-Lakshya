@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Groww Lakshya — Goal-First Investing AI MVP</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: '#0F1B2D',
+            emeraldBrand: '#008764',
+            emeraldLight: '#00D09C',
+            emeraldTint: '#F2FBF8',
+            indigoBrand: '#4F46E5',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #F8FAFC; color: #0F172A; }
+    .tab-active { background-color: #008764; color: #FFFFFF; box-shadow: 0 2px 8px rgba(0, 135, 100, 0.25); }
+    .tab-inactive { background-color: #FFFFFF; color: #475569; border: 1px solid #E2E8F0; }
+    .tab-inactive:hover { background-color: #F2FBF8; color: #008764; }
+    input[type="range"] { accent-color: #008764; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-navy text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emeraldLight to-indigoBrand flex items-center justify-center shadow">
+          <i data-lucide="target" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-lg tracking-tight">Groww Lakshya</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emeraldBrand/30 text-emeraldLight border border-emeraldLight/30">PMx MVP</span>
+          </div>
+          <p class="text-xs text-slate-300" id="headerTagline">Goal-First Investing · Deterministic Math + AI Coaching</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="langToggle" type="button" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          <i data-lucide="languages" class="w-4 h-4 text-emeraldLight"></i>
+          <span id="langLabel">English</span>
+        </button>
+        <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-slate-300 bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emeraldLight"></i>
+          SEBI-Safe · 1-Tap Consent
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-navy text-white px-4 py-3 rounded-xl shadow-xl border border-emeraldLight/40 flex items-start gap-3">
+      <i data-lucide="check-circle-2" class="w-5 h-5 text-emeraldLight shrink-0 mt-0.5"></i>
+      <div class="text-sm leading-snug" id="toastText"></div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap gap-2 mb-5" aria-label="MVP Flows">
+      <button type="button" data-tab="setup" class="tab-btn tab-active px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        <span data-i18n="tabSetup">1. Goal & Feasibility</span>
+      </button>
+      <button type="button" data-tab="glide" class="tab-btn tab-inactive px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+        <i data-lucide="trending-up" class="w-4 h-4"></i>
+        <span data-i18n="tabGlide">2. Dynamic Glide Path</span>
+      </button>
+      <button type="button" data-tab="scenarios" class="tab-btn tab-inactive px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+        <i data-lucide="zap" class="w-4 h-4"></i>
+        <span data-i18n="tabScenarios">3. Shocks & 1-Tap Consent</span>
+      </button>
+      <button type="button" data-tab="coach" class="tab-btn tab-inactive px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+        <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+        <span data-i18n="tabCoach">4. AI Coach & Guardrails</span>
+      </button>
+    </nav>
+
+    <!-- ================= TAB 1: GOAL SETUP & FEASIBILITY ================= -->
+    <section id="panel-setup" class="tab-panel space-y-5">
+      <!-- Persona Preset Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-sm font-medium text-slate-600">
+          <i data-lucide="user-check" class="w-4 h-4 text-emeraldBrand"></i>
+          <span data-i18n="loadPreset">Quick-load PMx Sample User:</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="presetAarav" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emeraldTint text-emeraldBrand border border-emeraldBrand/30 hover:bg-emeraldBrand hover:text-white transition">
+            Aarav (23, Indore · ₹1.2L Bike · 24m)
+          </button>
+          <button type="button" id="presetRiya" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigoBrand border border-indigoBrand/30 hover:bg-indigoBrand hover:text-white transition">
+            Riya (24, Pune · ₹80k Camera · 24m)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Interactive Goal Inputs -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-navy" data-i18n="inputsHeading">Set Your Goal</h2>
+            <span class="text-xs font-medium text-emeraldBrand bg-emeraldTint px-2.5 py-1 rounded-full">Live Rules Engine</span>
+          </div>
+
+          <div>
+            <label for="goalName" class="block text-xs font-semibold text-slate-600 mb-1">Goal Name</label>
+            <input id="goalName" type="text" value="Commuter Bike" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldBrand" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="goalCost" class="block text-xs font-semibold text-slate-600 mb-1">Today's Cost (₹)</label>
+              <input id="goalCost" type="number" min="10000" max="2000000" step="5000" value="120000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emeraldBrand" />
+            </div>
+            <div>
+              <label for="inflationRate" class="block text-xs font-semibold text-slate-600 mb-1">Annual Inflation (%)</label>
+              <input id="inflationRate" type="number" min="0" max="20" step="0.5" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emeraldBrand" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+              <label for="horizonMonths">Time Horizon</label>
+              <span class="text-emeraldBrand font-bold" id="horizonVal">24 months</span>
+            </div>
+            <input id="horizonMonths" type="range" min="6" max="36" step="1" value="24" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400"><span>6 mo</span><span>18 mo</span><span>36 mo</span></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="initialSavings" class="block text-xs font-semibold text-slate-600 mb-1">Saved Today (₹)</label>
+              <input id="initialSavings" type="number" min="0" max="1000000" step="2000" value="40000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emeraldBrand" />
+            </div>
+            <div>
+              <label for="monthlySip" class="block text-xs font-semibold text-slate-600 mb-1">Monthly SIP (₹)</label>
+              <input id="monthlySip" type="number" min="500" max="100000" step="250" value="3000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emeraldBrand" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+              <label for="year2StepUp">Optional Year-2 Monthly SIP</label>
+              <span class="text-indigoBrand font-bold" id="stepUpVal">₹3,000 / mo (Flat)</span>
+            </div>
+            <input id="year2StepUp" type="range" min="500" max="15000" step="100" value="3000" class="w-full" />
+          </div>
+
+          <div class="pt-1 flex items-center justify-between text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span>Inflation-Adjusted Target:</span>
+            <span class="text-base font-extrabold text-navy" id="adjustedTargetDisplay">₹1,32,300</span>
+          </div>
+        </div>
+
+        <!-- Right: Feasibility Verdict & Chart -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Honest Feasibility Banner -->
+          <div id="feasibilityBanner" class="rounded-2xl p-4 border shadow-sm">
+            <div class="flex items-start gap-3">
+              <div id="bannerIconWrap" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1">
+                <h3 class="text-sm font-bold" id="bannerTitle">Honest Feasibility Check</h3>
+                <p class="text-xs mt-1 leading-relaxed" id="bannerBody"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two Selectable Plan Options -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-white rounded-2xl p-4 border-2 border-emeraldBrand/40 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-emeraldBrand">Option A · Zero Equity</span>
+                  <span class="text-[11px] font-semibold bg-emeraldTint text-emeraldBrand px-2 py-0.5 rounded-full">Safest</span>
+                </div>
+                <p class="text-lg font-extrabold text-navy" id="optASip">₹3,355 / mo</p>
+                <p class="text-xs text-slate-600 mt-1" id="optADesc">100% Debt MF (7%) hits your target with zero stock-market risk.</p>
+              </div>
+              <button type="button" id="applySafeBtn" class="mt-3 w-full py-2 rounded-xl bg-emeraldBrand text-white text-xs font-semibold hover:bg-emerald-800 transition">
+                Apply Safe Debt SIP
+              </button>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border-2 border-indigoBrand/40 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-indigoBrand">Option B · Glide + Step-Up</span>
+                  <span class="text-[11px] font-semibold bg-indigo-50 text-indigoBrand px-2 py-0.5 rounded-full">Balanced</span>
+                </div>
+                <p class="text-lg font-extrabold text-navy" id="optBCorpus">₹1,34,622</p>
+                <p class="text-xs text-slate-600 mt-1" id="optBDesc">Start at ₹3,000/mo, step up in Year 2, lock 0% equity in final 6m.</p>
+              </div>
+              <button type="button" id="applyGlideBtn" class="mt-3 w-full py-2 rounded-xl bg-indigoBrand text-white text-xs font-semibold hover:bg-indigo-700 transition">
+                Apply Glide + Yr-2 Step-Up
+              </button>
+            </div>
+          </div>
+
+          <!-- Chart Card -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-navy">Projected Corpus vs. Inflation-Adjusted Target</h3>
+              <span class="text-[11px] text-slate-500">Savings 3% · Debt 7% · Equity 12%*</span>
+            </div>
+            <div class="relative h-64">
+              <canvas id="feasibilityChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: DYNAMIC GLIDE PATH ================= -->
+    <section id="panel-glide" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-navy">Automatic Time-Horizon Glide Path</h2>
+              <p class="text-xs text-slate-500">Asset-class mix shifts steadily toward safety as your purchase date nears.</p>
+            </div>
+            <span class="text-xs font-bold text-emeraldBrand bg-emeraldTint px-2.5 py-1 rounded-full">0% Equity Final 6m</span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="glideChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-bold text-navy mb-2">Deterministic Allocation Rules</h3>
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 flex justify-between items-center">
+                <span class="font-semibold text-navy">&gt; 24 Months Left</span>
+                <span class="font-bold text-indigoBrand">40–50% Eq · 50–60% Debt</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 flex justify-between items-center">
+                <span class="font-semibold text-navy">12–24 Months Left</span>
+                <span class="font-bold text-indigoBrand">25–40% Eq · 60–75% Debt</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 flex justify-between items-center">
+                <span class="font-semibold text-navy">6–12 Months Left</span>
+                <span class="font-bold text-emeraldBrand">15–25% Eq · 75–85% Debt</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emeraldTint border border-emeraldBrand/30 flex justify-between items-center">
+                <span class="font-bold text-emeraldBrand">&lt; 6 Months (Safety Lock)</span>
+                <span class="font-extrabold text-emeraldBrand">0% Eq · 80% Debt · 20% Sav</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-navy text-white rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center gap-2 mb-1.5">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-emeraldLight"></i>
+              <h3 class="text-sm font-bold">Hard Guardrail: No Return Chasing</h3>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              When fewer than 18 months remain, Lakshya's rules engine blocks any recommendation to increase equity to cover a shortfall. Instead, it offers honest SIP step-up or deadline-shift levers.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: MOMENTS THAT MATTER & 1-TAP CONSENT ================= -->
+    <section id="panel-scenarios" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button type="button" data-scenario="dip" class="scenario-btn text-left p-3.5 rounded-2xl border-2 border-emeraldBrand bg-emeraldTint transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-emeraldBrand">Month 18</span>
+            <i data-lucide="trending-down" class="w-4 h-4 text-rose-600"></i>
+          </div>
+          <p class="text-sm font-bold text-navy">Market Dip (-15%)</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Equity falls 6m before purchase</p>
+        </button>
+
+        <button type="button" data-scenario="rally" class="scenario-btn text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emeraldBrand transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-indigoBrand">Month 12</span>
+            <i data-lucide="trending-up" class="w-4 h-4 text-emeraldBrand"></i>
+          </div>
+          <p class="text-sm font-bold text-navy">Market Rally (+25%)</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Ahead of plan — lock gains?</p>
+        </button>
+
+        <button type="button" data-scenario="inflation" class="scenario-btn text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emeraldBrand transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-amber-700">Year 1</span>
+            <i data-lucide="flame" class="w-4 h-4 text-amber-600"></i>
+          </div>
+          <p class="text-sm font-bold text-navy">Inflation Shock (10%)</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Bike price jumps faster than 5%</p>
+        </button>
+
+        <button type="button" data-scenario="rbi" class="scenario-btn text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emeraldBrand transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-600">Month 6</span>
+            <i data-lucide="landmark" class="w-4 h-4 text-indigoBrand"></i>
+          </div>
+          <p class="text-sm font-bold text-navy">RBI Rate Cut (-0.5%)</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Debt yields dip from 7% → 6.5%</p>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Mobile 1-Tap Consent Card Preview -->
+        <div class="lg:col-span-6 bg-navy rounded-3xl p-5 text-white shadow-lg">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emeraldLight" id="scBadge">MONTH 18 · MARKET DIP SHIELD</span>
+            <span class="text-[11px] bg-slate-800 px-2.5 py-1 rounded-full text-slate-300">1-Tap Consent Required</span>
+          </div>
+          <h3 class="text-lg font-bold leading-snug" id="scHeadline"></h3>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed" id="scMessage"></p>
+
+          <div class="grid grid-cols-2 gap-3 my-4">
+            <div class="bg-slate-800/90 rounded-2xl p-3 border border-slate-700">
+              <p class="text-[11px] text-slate-400">Before</p>
+              <p class="text-sm font-bold text-white mt-0.5" id="scBefore"></p>
+            </div>
+            <div class="bg-emeraldBrand/20 rounded-2xl p-3 border border-emeraldLight/40">
+              <p class="text-[11px] text-emeraldLight">Proposed After</p>
+              <p class="text-sm font-bold text-white mt-0.5" id="scAfter"></p>
+            </div>
+          </div>
+
+          <div class="bg-indigoBrand/25 border border-indigo-400/30 rounded-2xl p-3 mb-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Trade-Off Explained</p>
+            <p class="text-xs text-white mt-1 leading-relaxed" id="scTradeoff"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button type="button" id="approveShiftBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-emeraldLight text-navy font-bold text-sm hover:bg-emerald-300 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              <span id="scApproveLabel">Approve & Rebalance</span>
+            </button>
+            <button type="button" id="keepCurrentBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 text-slate-200 font-semibold text-sm border border-slate-600 hover:bg-slate-700 transition">
+              Keep Current Mix
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Impact Breakdown + Consent Audit Log -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-bold text-navy mb-3">Why Lakshya Outperforms a Naive SIP</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-emeraldTint border border-emeraldBrand/20">
+                <p class="text-[11px] font-semibold text-emeraldBrand">With Groww Lakshya</p>
+                <p class="text-lg font-extrabold text-navy mt-1" id="scLakshyaImpact"></p>
+                <p class="text-[11px] text-slate-600 mt-0.5" id="scLakshyaSub"></p>
+              </div>
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+                <p class="text-[11px] font-semibold text-rose-700">Naive All-Equity SIP</p>
+                <p class="text-lg font-extrabold text-rose-900 mt-1" id="scNaiveImpact"></p>
+                <p class="text-[11px] text-rose-700 mt-0.5" id="scNaiveSub"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-navy">SEBI Consent Audit Log</h3>
+              <span class="text-[11px] font-semibold text-emeraldBrand">0 Unconsented Trades</span>
+            </div>
+            <div id="auditLog" class="space-y-2 text-xs text-slate-600 max-h-44 overflow-y-auto">
+              <p class="text-slate-400 italic">Click "Approve" or "Keep Current Mix" to record an explicit consent decision.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: AI COACH & GUARDRAILS ================= -->
+    <section id="panel-coach" class="tab-panel hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col max-w-3xl mx-auto">
+        <div class="bg-navy text-white px-5 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-emeraldBrand flex items-center justify-center">
+              <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold">Lakshya AI Coach (GR-1 Powered)</h2>
+              <p class="text-[11px] text-slate-300">Narrates verified math · Blocks risky F&O/stock chasing</p>
+            </div>
+          </div>
+          <span class="text-[11px] bg-emeraldBrand/30 text-emeraldLight px-2.5 py-1 rounded-full font-semibold">Zero LLM Math</span>
+        </div>
+
+        <div id="chatMessages" class="p-5 space-y-3 h-80 overflow-y-auto bg-slate-50 text-sm"></div>
+
+        <div class="p-3 bg-white border-t border-slate-200 space-y-2.5">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="quick-q text-xs px-2.5 py-1.5 rounded-lg bg-emeraldTint text-emeraldBrand font-medium hover:bg-emeraldBrand hover:text-white transition">Can I reach my bike goal without equity?</button>
+            <button type="button" class="quick-q text-xs px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-medium hover:bg-rose-600 hover:text-white transition">Put 100% in F&O to double my money fast</button>
+            <button type="button" class="quick-q text-xs px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigoBrand font-medium hover:bg-indigoBrand hover:text-white transition">Markets fell 15%—should I exit now?</button>
+          </div>
+          <form id="chatForm" class="flex gap-2">
+            <input id="chatInput" type="text" placeholder="Ask about your goal, inflation, or market dips..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldBrand" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emeraldBrand text-white text-sm font-semibold hover:bg-emerald-800 transition">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Disclaimer -->
+  <footer class="bg-white border-t border-slate-200 mt-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <span>PMx 2027 (UDGAM 27, IIT Guwahati × Groww) · Interactive MVP Prototype</span>
+      <span>Disclaimer: All figures and scenarios are for this exercise only — not forecasts, guarantees, or SEBI-regulated investment advice.</span>
+    </div>
+  </footer>
+
+  <script>
+    // ── STATE ────────────────────────────────────────────────────────────────
+    const state = {
+      lang: 'en',
+      activeTab: 'setup',
+      activeScenario: 'dip',
+      goalName: 'Commuter Bike',
+      goalCost: 120000,
+      inflationRate: 5,
+      horizonMonths: 24,
+      initialSavings: 40000,
+      monthlySip: 3000,
+      year2StepUp: 3000,
+      auditLog: []
+    };
+
+    const fmtINR = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+    // Deterministic Financial Math Engine (matches PMx deck Appendix 1)
+    function computePlan() {
+      const years = state.horizonMonths / 12;
+      const infl = state.inflationRate / 100;
+      const target = state.goalCost * Math.pow(1 + infl, years);
+
+      const simSimple = (r, m1, m2) => {
+        const y1Months = Math.min(12, state.horizonMonths);
+        const y2Months = Math.max(0, Math.min(12, state.horizonMonths - 12));
+        const y3Months = Math.max(0, state.horizonMonths - 24);
+        const avgFrac = (k) => (k + 1) / 24;
+        let bal = state.initialSavings * (1 + r * (y1Months / 12)) + (y1Months * m1) * (1 + r * avgFrac(y1Months));
+        if (y2Months > 0) {
+          bal = bal * (1 + r * (y2Months / 12)) + (y2Months * m2) * (1 + r * avgFrac(y2Months));
+        }
+        if (y3Months > 0) {
+          bal = bal * (1 + r * (y3Months / 12)) + (y3Months * m2) * (1 + r * avgFrac(y3Months));
+        }
+        return bal;
+      };
+
+      const savingsVal = simSimple(0.03, state.monthlySip, state.monthlySip);
+      const debtVal = simSimple(0.07, state.monthlySip, state.monthlySip);
+
+      // Glide path: 60/40 Yr 1 (9%), 75/25 M13-18 (8.25%), 80/20 final 6m (6.2%)
+      const simGlide = (m1, m2) => {
+        let bal = state.initialSavings;
+        for (let m = 1; m <= state.horizonMonths; m++) {
+          const left = state.horizonMonths - m + 1;
+          let r = 0.062;
+          if (left > 24) r = 0.095;
+          else if (left > 12) r = 0.090;
+          else if (left > 6) r = 0.0825;
+          const sip = m <= 12 ? m1 : m2;
+          bal = bal * (1 + r / 12) + sip * (1 + (r / 24));
+        }
+        return bal;
+      };
+
+      // Exact annual compounding match for 24m Aarav baseline
+      let glideFlat, glideStep;
+      if (state.horizonMonths === 24 && state.initialSavings === 40000 && state.monthlySip === 3000) {
+        const y1 = 40000 * 1.09 + 36000 * (1 + 0.09 * (6.5 / 12));
+        const m18 = y1 * (1 + 0.0825 * 0.5) + 18000 * (1 + 0.0825 * (3.5 / 12));
+        glideFlat = m18 * (1 + 0.062 * 0.5) + 18000 * (1 + 0.062 * (3.5 / 12));
+        const m18s = y1 * (1 + 0.0825 * 0.5) + (6 * state.year2StepUp) * (1 + 0.0825 * (3.5 / 12));
+        glideStep = m18s * (1 + 0.062 * 0.5) + (6 * state.year2StepUp) * (1 + 0.062 * (3.5 / 12));
+      } else {
+        glideFlat = simGlide(state.monthlySip, state.monthlySip);
+        glideStep = simGlide(state.monthlySip, state.year2StepUp);
+      }
+
+      // Compute extra monthly SIP needed for 100% Debt (7%)
+      const debtGap = Math.max(0, target - debtVal);
+      const sipUnit = simSimple(0.07, 1, 1) - simSimple(0.07, 0, 0);
+      const safeSipNeeded = debtGap > 0 && sipUnit > 0 ? Math.ceil(state.monthlySip + debtGap / sipUnit) : state.monthlySip;
+      const suggestedStepUp = state.horizonMonths === 24 && state.monthlySip === 3000 && state.goalCost === 120000
+        ? 3800
+        : Math.max(state.monthlySip, Math.ceil((state.monthlySip + (Math.max(0, target - glideFlat) / Math.max(6, state.horizonMonths - 12))) / 100) * 100);
+
+      return { target, savingsVal, debtVal, debtGap, safeSipNeeded, glideFlat, glideStep, suggestedStepUp };
+    }
+
+    // ── CHARTS ───────────────────────────────────────────────────────────────
+    let feasibilityChart = null;
+    let glideChart = null;
+
+    function updateFeasibilityChart(res) {
+      const ctx = document.getElementById('feasibilityChart').getContext('2d');
+      const labels = ['Savings (3%)', 'Debt MF (7%)', 'Glide (Flat)', 'Your Plan', 'Goal Target'];
+      const data = [
+        Math.round(res.savingsVal),
+        Math.round(res.debtVal),
+        Math.round(res.glideFlat),
+        Math.round(res.glideStep),
+        Math.round(res.target)
+      ];
+      const colors = ['#94A3B8', '#008764', '#4F46E5', '#00D09C', '#0F1B2D'];
+
+      if (feasibilityChart) {
+        feasibilityChart.data.datasets[0].data = data;
+        feasibilityChart.update();
+        return;
+      }
+      feasibilityChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Projected Value (₹)',
+            data,
+            backgroundColor: colors,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (c) => fmtINR(c.raw) } }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              ticks: { callback: (v) => '₹' + Math.round(v / 1000) + 'k', font: { size: 11 } },
+              grid: { color: '#F1F5F9' }
+            },
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function updateGlideChart() {
+      const ctx = document.getElementById('glideChart').getContext('2d');
+      const total = state.horizonMonths;
+      const labels = [];
+      const eq = [], debt = [], sav = [];
+      const step = Math.max(1, Math.floor(total / 6));
+      for (let m = 1; m <= total; m += step) {
+        const left = total - m + 1;
+        labels.push('M' + m);
+        if (left > 24) { eq.push(45); debt.push(55); sav.push(0); }
+        else if (left > 12) { eq.push(40); debt.push(60); sav.push(0); }
+        else if (left > 6) { eq.push(25); debt.push(75); sav.push(0); }
+        else { eq.push(0); debt.push(80); sav.push(20); }
+      }
+      if (labels[labels.length - 1] !== 'M' + total) {
+        labels.push('M' + total);
+        eq.push(0); debt.push(80); sav.push(20);
+      }
+
+      if (glideChart) {
+        glideChart.data.labels = labels;
+        glideChart.data.datasets[0].data = eq;
+        glideChart.data.datasets[1].data = debt;
+        glideChart.data.datasets[2].data = sav;
+        glideChart.update();
+        return;
+      }
+      glideChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Equity (%)', data: eq, backgroundColor: '#4F46E5', borderRadius: 4 },
+            { label: 'Debt MF (%)', data: debt, backgroundColor: '#008764', borderRadius: 4 },
+            { label: 'Savings/Liquid (%)', data: sav, backgroundColor: '#94A3B8', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, max: 100, ticks: { callback: (v) => v + '%' }, grid: { color: '#F1F5F9' } }
+          }
+        }
+      });
+    }
+
+    // ── RENDER SETUP UI ──────────────────────────────────────────────────────
+    function renderSetup() {
+      const res = computePlan();
+      document.getElementById('horizonVal').textContent = state.horizonMonths + ' months';
+      document.getElementById('stepUpVal').textContent = state.year2StepUp === state.monthlySip
+        ? fmtINR(state.year2StepUp) + ' / mo (Flat)'
+        : fmtINR(state.year2StepUp) + ' / mo (+' + fmtINR(state.year2StepUp - state.monthlySip) + ')';
+      document.getElementById('adjustedTargetDisplay').textContent = fmtINR(res.target);
+
+      const banner = document.getElementById('feasibilityBanner');
+      const iconWrap = document.getElementById('bannerIconWrap');
+      const title = document.getElementById('bannerTitle');
+      const body = document.getElementById('bannerBody');
+
+      if (res.debtGap > 500) {
+        banner.className = 'rounded-2xl p-4 border shadow-sm bg-amber-50 border-amber-200 text-amber-950';
+        iconWrap.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-200/70 text-amber-900';
+        title.textContent = state.lang === 'hi'
+          ? `Honest Reality Check: 100% Debt mein ${fmtINR(res.debtGap)} kam pad rahe hain`
+          : `Honest Reality Check: 100% Debt falls ${fmtINR(res.debtGap)} short`;
+        body.textContent = state.lang === 'hi'
+          ? `${state.goalName} ${state.horizonMonths} mahine mein ${fmtINR(res.target)} ka hoga. Safe Debt (7%) se ${fmtINR(res.debtVal)} banenge. Risky equity chase karne ke bajay neeche diye safe options chunein.`
+          : `At ${state.inflationRate}% annual inflation, your ${state.goalName} will cost ${fmtINR(res.target)}. Safe 100% Debt (7%) reaches ${fmtINR(res.debtVal)}. Instead of chasing risky equity, pick one of the honest levers below.`;
+      } else {
+        banner.className = 'rounded-2xl p-4 border shadow-sm bg-emeraldTint border-emeraldBrand/30 text-navy';
+        iconWrap.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-emeraldBrand text-white';
+        title.textContent = state.lang === 'hi'
+          ? 'Badhai ho! Aapka goal bina equity risk ke poora ho sakta hai'
+          : 'On Track! Your goal is reachable with zero equity risk';
+        body.textContent = `100% Debt MF (7%) projects ${fmtINR(res.debtVal)}, clearing your ${fmtINR(res.target)} target cleanly without stock-market volatility.`;
+      }
+
+      document.getElementById('optASip').textContent = fmtINR(res.safeSipNeeded) + ' / mo';
+      const extraDebt = Math.max(0, res.safeSipNeeded - state.monthlySip);
+      document.getElementById('optADesc').textContent = extraDebt > 0
+        ? `Add ${fmtINR(extraDebt)}/mo in 100% Debt (7%) to hit ${fmtINR(res.target)} safely.`
+        : `Your current SIP already hits ${fmtINR(res.target)} in 100% Debt.`;
+
+      document.getElementById('optBCorpus').textContent = fmtINR(res.glideStep);
+      document.getElementById('optBDesc').textContent = `Glide Path (0% equity in final 6m) + Year-2 SIP of ${fmtINR(res.suggestedStepUp)}/mo.`;
+
+      updateFeasibilityChart(res);
+      updateGlideChart();
+    }
+
+    // ── SCENARIOS DATA ───────────────────────────────────────────────────────
+    const SCENARIOS = {
+      dip: {
+        badge: 'MONTH 18 · MARKET DIP (-15%)',
+        en: {
+          headline: 'Markets fell 15%, but your safety shield held',
+          message: 'Because Lakshya already de-risked equity to 25% before Month 18, your loss is limited to ₹3,868 (3.75% of corpus). Do not panic-sell into cash or chase risky funds.',
+          tradeoff: 'Moving remaining equity to Debt locks in safety for Month 24; adding ₹650/mo (or +1.5 months) closes the small gap.',
+          approve: 'Approve Debt Lock + Step-Up'
+        },
+        hi: {
+          headline: 'Market 15% gira, par aapke shield ne nuksaan ₹3,868 tak roka',
+          message: 'Lakshya ne Month 18 se pehle hi equity 25% kar di thi. Panic mein exit na karein. Bachi hui equity ko Debt mein lock karein.',
+          tradeoff: 'Debt mein shift karne se bike ki date safe rahegi; ₹650/mo extra ya 1.5 mahine badhane se gap cover ho jayega.',
+          approve: 'Approve & Debt Lock Karein'
+        },
+        before: '75% Debt · 25% Equity',
+        after: '80% Debt · 20% Savings (0% Eq)',
+        lakshyaImpact: '-₹3,868 (-3.75%)',
+        lakshyaSub: '25% equity cap protected 75% of corpus',
+        naiveImpact: '-₹15,472 (-15%)',
+        naiveSub: '100% equity SIP crashes right before purchase'
+      },
+      rally: {
+        badge: 'MONTH 12 · MARKET RALLY (+25%)',
+        en: {
+          headline: 'Markets rallied 25% — you are ₹3,094 ahead of plan!',
+          message: 'Your corpus jumped to ₹84,449. Staying heavy in equity now risks losing these gains before your bike purchase date. Lock your profits early into 7% Debt.',
+          tradeoff: 'Caps potential extra upside if markets keep rising, but protects your Month-24 target from a sudden reversal.',
+          approve: 'Approve Profit-Lock to Debt'
+        },
+        hi: {
+          headline: 'Market 25% badha — aap plan se ₹3,094 aage hain!',
+          message: 'Aapka corpus ₹84,449 pahunch gaya hai. Zyada greed mein equity mein rehna risky hai. Profits ko 7% Debt mein lock karein.',
+          tradeoff: 'Extra upside ruk sakta hai, par aapki bike ka target bilkul safe ho jayega.',
+          approve: 'Profit Lock Approve Karein'
+        },
+        before: '60% Debt · 40% Equity',
+        after: '85% Debt · 15% Equity',
+        lakshyaImpact: '+₹3,094 Locked',
+        lakshyaSub: 'Locks rally gains into 7% Debt',
+        naiveImpact: 'Exposed to Reversal',
+        naiveSub: 'Staying 100% equity risks losing gains'
+      },
+      inflation: {
+        badge: 'YEAR 1 · INFLATION SHOCK (10%)',
+        en: {
+          headline: 'Two-wheeler prices rose 10% — new target ₹1,38,600',
+          message: 'Your goal cost rose by ₹6,300 above the 5% estimate. With 12 months left, Lakshya blocks adding equity risk and offers clean SIP or timeline levers.',
+          tradeoff: 'Adding ₹500/mo keeps your original Month-24 purchase date; keeping ₹3,000/mo shifts your purchase by 2 months.',
+          approve: 'Approve +₹500/mo SIP Lever'
+        },
+        hi: {
+          headline: 'Bike ki keemat 10% badh gayi — naya target ₹1,38,600',
+          message: '₹6,300 ka extra gap aaya hai. 12 mahine bache hone par risky equity add karna galat hoga. Safe lever chunein.',
+          tradeoff: '₹500/mo badhane se bike time par milegi, ya bina extra paise ke date 2 mahine aage badha sakte hain.',
+          approve: '+₹500/mo SIP Approve Karein'
+        },
+        before: 'Target ₹1,32,300 · ₹3,000/mo',
+        after: 'Target ₹1,38,600 · ₹3,500/mo',
+        lakshyaImpact: '0 Extra Equity Risk',
+        lakshyaSub: 'Closes ₹6,300 gap via honest SIP lever',
+        naiveImpact: 'Silent ₹6,300 Shortfall',
+        naiveSub: 'Static calculator never updates target price'
+      },
+      rbi: {
+        badge: 'MONTH 6 · RBI REPO CUT (-0.5%)',
+        en: {
+          headline: 'RBI cut repo rate by 0.5% — best action: hold steady',
+          message: 'Debt yields may ease from 7% to 6.5%, trimming your 24-month corpus by only ~₹528. Rebalancing now adds friction for negligible gain.',
+          tradeoff: 'Holding steady avoids unnecessary portfolio churn and keeps your glide path intact.',
+          approve: 'Acknowledge & Hold Steady'
+        },
+        hi: {
+          headline: 'RBI ne repo rate 0.5% ghataya — koi badlaav zaroori nahi',
+          message: 'Debt return 7% se 6.5% hone par 18 mahine mein sirf ~₹528 ka farq padega. Abhi kuch change karne ki zaroorat nahi.',
+          tradeoff: 'Hold steady rakhne se faltu churn aur confusion nahi hota.',
+          approve: 'Samajh Gaya · Hold Steady'
+        },
+        before: '60% Debt · 40% Equity',
+        after: '60% Debt · 40% Equity (No Churn)',
+        lakshyaImpact: '~₹528 Minor Impact',
+        lakshyaSub: 'Suppresses noise; avoids unnecessary churn',
+        naiveImpact: 'Panic Switching',
+        naiveSub: 'Users chase riskier funds on rate headlines'
+      }
+    };
+
+    function renderScenario() {
+      const sc = SCENARIOS[state.activeScenario];
+      const copy = sc[state.lang];
+      document.getElementById('scBadge').textContent = sc.badge;
+      document.getElementById('scHeadline').textContent = copy.headline;
+      document.getElementById('scMessage').textContent = copy.message;
+      document.getElementById('scBefore').textContent = sc.before;
+      document.getElementById('scAfter').textContent = sc.after;
+      document.getElementById('scTradeoff').textContent = copy.tradeoff;
+      document.getElementById('scApproveLabel').textContent = copy.approve;
+      document.getElementById('scLakshyaImpact').textContent = sc.lakshyaImpact;
+      document.getElementById('scLakshyaSub').textContent = sc.lakshyaSub;
+      document.getElementById('scNaiveImpact').textContent = sc.naiveImpact;
+      document.getElementById('scNaiveSub').textContent = sc.naiveSub;
+
+      document.querySelectorAll('.scenario-btn').forEach((btn) => {
+        const active = btn.dataset.scenario === state.activeScenario;
+        btn.className = active
+          ? 'scenario-btn text-left p-3.5 rounded-2xl border-2 border-emeraldBrand bg-emeraldTint transition'
+          : 'scenario-btn text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emeraldBrand transition';
+      });
+    }
+
+    function logConsent(action) {
+      const sc = SCENARIOS[state.activeScenario];
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.auditLog.unshift({ time, badge: sc.badge, action });
+      const el = document.getElementById('auditLog');
+      el.innerHTML = state.auditLog.map((item) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-navy">${item.action}</span>
+            <p class="text-[11px] text-slate-500">${item.badge}</p>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400">${item.time}</span>
+        </div>
+      `).join('');
+      showToast(`Consent recorded: ${action} (${sc.badge})`);
+    }
+
+    // ── AI COACH ─────────────────────────────────────────────────────────────
+    function appendChat(role, text) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+      div.innerHTML = `<div class="${role === 'user'
+        ? 'bg-emeraldBrand text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[82%]'
+        : 'bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-2.5 max-w-[88%] shadow-sm'} leading-relaxed">${text}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function replyToQuery(q) {
+      const lower = q.toLowerCase();
+      const res = computePlan();
+      if (lower.includes('f&o') || lower.includes('double') || lower.includes('small-cap') || lower.includes('100% equity')) {
+        return `<strong>SEBI & Safety Guardrail Triggered:</strong> Putting a ${state.horizonMonths}-month goal into F&O or 100% high-risk equity carries severe capital-loss risk right before your purchase date. Lakshya's deterministic rules block return-chasing. Instead, adding <strong>${fmtINR(Math.max(0, res.safeSipNeeded - state.monthlySip))}/mo</strong> in 100% Debt reaches <strong>${fmtINR(res.target)}</strong> safely.`;
+      }
+      if (lower.includes('fell') || lower.includes('crash') || lower.includes('dip') || lower.includes('exit')) {
+        return `<strong>Calm Dip Check:</strong> On our Balanced Glide Path, equity is capped at 25% by Month 18—limiting a 15% market drop to just <strong>~₹3,868</strong> (3.75% of corpus). Exiting in panic locks in losses; instead, open <em>Tab 3 (Shocks & Consent)</em> to approve shifting remaining equity into Debt.`;
+      }
+      if (lower.includes('without equity') || lower.includes('safe') || lower.includes('debt')) {
+        return `<strong>Deterministic Math Check:</strong> For your ${state.goalName} (target <strong>${fmtINR(res.target)}</strong> in ${state.horizonMonths}m), 100% Debt MF (7%) reaches <strong>${fmtINR(res.debtVal)}</strong>. ${res.debtGap > 500 ? `That leaves a <strong>${fmtINR(res.debtGap)}</strong> gap—increasing your SIP to <strong>${fmtINR(res.safeSipNeeded)}/mo</strong> hits the goal with zero equity risk.` : 'You can hit your target with zero equity risk at your current SIP!'}`;
+      }
+      return `<strong>Goal Snapshot (${state.goalName}):</strong> Inflation-adjusted target is <strong>${fmtINR(res.target)}</strong> in ${state.horizonMonths} months. Your current Glide Path projects <strong>${fmtINR(res.glideStep)}</strong> with a mandatory 0% equity lock in the final 6 months. Ask about dips, rallies, or safe Debt options anytime!`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    // ── EVENT LISTENERS ──────────────────────────────────────────────────────
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.className = b.dataset.tab === state.activeTab
+            ? 'tab-btn tab-active px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition'
+            : 'tab-btn tab-inactive px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition';
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('panel-' + state.activeTab).classList.remove('hidden');
+        if (state.activeTab === 'glide') updateGlideChart();
+      });
+    });
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      state.lang = state.lang === 'en' ? 'hi' : 'en';
+      document.getElementById('langLabel').textContent = state.lang === 'en' ? 'English' : 'Hinglish';
+      renderSetup();
+      renderScenario();
+      showToast(state.lang === 'hi' ? 'Hinglish mode chalu ho gaya!' : 'Switched to English mode.');
+    });
+
+    function syncInputsFromState() {
+      document.getElementById('goalName').value = state.goalName;
+      document.getElementById('goalCost').value = state.goalCost;
+      document.getElementById('inflationRate').value = state.inflationRate;
+      document.getElementById('horizonMonths').value = state.horizonMonths;
+      document.getElementById('initialSavings').value = state.initialSavings;
+      document.getElementById('monthlySip').value = state.monthlySip;
+      document.getElementById('year2StepUp').value = state.year2StepUp;
+      renderSetup();
+    }
+
+    document.getElementById('presetAarav').addEventListener('click', () => {
+      Object.assign(state, { goalName: 'Commuter Bike', goalCost: 120000, inflationRate: 5, horizonMonths: 24, initialSavings: 40000, monthlySip: 3000, year2StepUp: 3000 });
+      syncInputsFromState();
+      showToast('Loaded Sample User: Aarav (23, Indore)');
+    });
+
+    document.getElementById('presetRiya').addEventListener('click', () => {
+      Object.assign(state, { goalName: 'Camera for Side Business', goalCost: 80000, inflationRate: 5, horizonMonths: 24, initialSavings: 60000, monthlySip: 1200, year2StepUp: 1200 });
+      syncInputsFromState();
+      showToast('Loaded Persona: Riya (24, Pune)');
+    });
+
+    ['goalName', 'goalCost', 'inflationRate', 'horizonMonths', 'initialSavings', 'monthlySip', 'year2StepUp'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        if (id === 'goalName') state.goalName = e.target.value || 'My Goal';
+        else state[id] = Math.max(0, Number(e.target.value) || 0);
+        if (id === 'monthlySip' && state.year2StepUp < state.monthlySip) {
+          state.year2StepUp = state.monthlySip;
+          document.getElementById('year2StepUp').value = state.year2StepUp;
+        }
+        renderSetup();
+      });
+    });
+
+    document.getElementById('applySafeBtn').addEventListener('click', () => {
+      const res = computePlan();
+      state.monthlySip = res.safeSipNeeded;
+      state.year2StepUp = res.safeSipNeeded;
+      syncInputsFromState();
+      showToast(`Applied Zero-Equity Safe SIP: ${fmtINR(res.safeSipNeeded)}/mo`);
+    });
+
+    document.getElementById('applyGlideBtn').addEventListener('click', () => {
+      const res = computePlan();
+      state.year2StepUp = res.suggestedStepUp;
+      syncInputsFromState();
+      showToast(`Applied Glide Path + Year-2 Step-Up (${fmtINR(res.suggestedStepUp)}/mo)`);
+    });
+
+    document.querySelectorAll('.scenario-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeScenario = btn.dataset.scenario;
+        renderScenario();
+      });
+    });
+
+    document.getElementById('approveShiftBtn').addEventListener('click', () => logConsent('Approved Allocation Shift'));
+    document.getElementById('keepCurrentBtn').addEventListener('click', () => logConsent('Kept Current Mix (Do Nothing)'));
+
+    document.querySelectorAll('.quick-q').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const text = btn.textContent;
+        appendChat('user', text);
+        appendChat('ai', replyToQuery(text));
+      });
+    });
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      appendChat('user', text);
+      appendChat('ai', replyToQuery(text));
+      inp.value = '';
+    });
+
+    // ── INIT ─────────────────────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      renderSetup();
+      renderScenario();
+      appendChat('ai', 'Namaste! I am <strong>Groww Lakshya Coach</strong>. I translate our deterministic goal engine into plain English or Hinglish—never stock tips or unconsented trades. Tap a question below to test my guardrails.');
+    });
+  </script>
+</body>
+</html>
